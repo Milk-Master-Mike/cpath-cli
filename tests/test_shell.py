@@ -39,6 +39,19 @@ pwd -P
 
 
 class BashBridgeTests(unittest.TestCase):
+    def test_options_are_forwarded_without_attempting_navigation(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary_home:
+            home = Path(temporary_home)
+
+            result = run_bash(
+                f"source {str(BRIDGE)!r}; cpath -version; pwd -P",
+                home=home,
+                arguments=[],
+            )
+
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(result.stdout.splitlines(), ["cpath 0.1.0", str(home)])
+
     def test_changes_current_shell_directory_for_single_match(self) -> None:
         with tempfile.TemporaryDirectory() as temporary_home:
             home = Path(temporary_home)

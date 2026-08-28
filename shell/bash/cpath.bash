@@ -5,6 +5,11 @@ cpath() {
     local destination
     local status
 
+    if (($# != 1)) || [[ "$1" == -* ]]; then
+        command cpath "$@"
+        return $?
+    fi
+
     destination="$(command cpath "$@")"
     status=$?
     if ((status != 0)); then
