@@ -4,12 +4,16 @@ from __future__ import annotations
 
 import argparse
 from collections.abc import Sequence
+import shlex
 import sys
 
 from cpath import __version__
+from cpath.resolver import find_directories
 
 SUCCESS = 0
+NOT_FOUND = 1
 USAGE_ERROR = 2
+MULTIPLE_MATCHES = 3
 
 
 class CPathArgumentParser(argparse.ArgumentParser):
@@ -50,6 +54,22 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.directory is None:
         parser.error("a directory name is required")
 
-    # Resolution is added in Milestone 1, Phase 2. Reaching this point confirms
-    # that the Phase 1 command contract accepted a directory-name argument.
+    matches = find_directories(args.directory)
+    if not matches:
+        print(
+            f'No directory found matching "{args.directory}".',
+            file=sys.stderr,
+        )
+        return NOT_FOUND
+
+    if len(matches) > 1:
+        print(
+            f'Multiple directories match "{args.directory}":',
+            file=sys.stderr,
+        )
+        for match in matches:
+            print(f"cd {shlex.quote(str(match))}", file=sys.stderr)
+        return MULTIPLE_MATCHES
+
+    print(matches[0])
     return SUCCESS
